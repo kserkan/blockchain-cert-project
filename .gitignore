@@ -1,0 +1,20 @@
+Bağımlılıklar (Çok yer kaplar, yüklenmemeli)
+
+node_modules/
+dapp/node_modules/
+client/node_modules/
+
+Derleme Artıkları
+
+dapp/artifacts/
+dapp/cache/
+dapp/typechain-types/
+
+Sistem Dosyaları
+
+.DS_Store
+Thumbs.db
+
+Çevresel Değişkenler (Güvenlik için)
+
+.env
