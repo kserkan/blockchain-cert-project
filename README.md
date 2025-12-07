@@ -1,76 +1,117 @@
-# Blockchain Tabanlı Sertifika Doğrulama Sistemi
+Blockchain Tabanlı Sertifika Doğrulama Sistemi (Web UI)
 
-Bu proje, Docker üzerinde çalışan yerel bir blokzincir ağı (Ganache) kullanarak, KVKK uyumlu (hash tabanlı) sertifika oluşturma, doğrulama ve iptal etme işlemlerini gerçekleştiren bir sistemdir.
+GitHub Repo:https://github.com/kserkan/blockchain-cert-project
 
-## 📂 Proje Yapısı
-* **dapp/**: Hardhat projesi (Akıllı kontratlar, testler ve deploy scriptleri).
-* **client/**: Node.js tabanlı CLI (Komut satırı arayüzü).
-* **docker-compose.yml**: Ganache, Hardhat ve Client servislerini ayağa kaldıran altyapı dosyası.
+Ders: Dijital Dönüşüme Giriş (1229748)
 
-## 🚀 Kurulum ve Çalıştırma
+Bölüm: Yazılım Mühendisliği | Konya Teknik Üniversitesi
 
-1. **Konteynerleri Başlatın:**
-   ```bash
-   docker-compose up -d
+Konu: Blockchain Tabanlı KVKK Uyumlu Sertifika Yönetimi
 
-![Docker Altyapısı](docker.jpg)
+📖 Proje Hakkında
 
-2. **Akıllı Kontratı Derleyin ve Test Edin::**
-    ```bash
+Bu proje, dijital sertifikaların (diploma, katılım belgesi vb.) blokzincir üzerinde güvenli, değiştirilemez ve şeffaf bir şekilde saklanmasını sağlayan bir sistemdir. Kullanıcılar Web Arayüzü üzerinden kolayca işlem yapabilir.
 
-![Test Sonuçları](test.jpg)
+Öne Çıkan Özellikler:
 
-docker-compose exec hardhat npx hardhat test
-3. **Kontratı Ağa Dağıtın (Deploy):**
+Tamamen Dockerize: Tek komutla tüm altyapı (Zincir, API, Web Sunucusu) ayağa kalkar.
 
-![Deploy Çıktısı](hardhat.jpg)
-    
+KVKK Uyumu: Kişisel veriler (Ad, Soyad) zincire yazılmaz. Bunun yerine Hash + Salt yöntemiyle maskelenmiş veriler saklanır.
+
+Akıllı Kontrat: Sertifika yaşam döngüsü (Oluşturma, Doğrulama, İptal) Solidity kontratı ile yönetilir.
+
+📂 Proje Yapısı
+
+dapp/: Hardhat projesi (Akıllı kontratlar, testler ve deploy scriptleri).
+
+client/: Node.js & Express.js tabanlı Web Sunucusu ve Frontend arayüzü.
+
+docker-compose.yml: Tüm altyapıyı (Ganache, Hardhat, Web Server) tek komutla ayağa kaldıran dosya.
+
+🚀 Kurulum ve Başlatma (Installation)
+
+Projenin çalıştırılması için bilgisayarınızda Docker Desktop yüklü olmalıdır.
+
+Adım 1: Servisleri Başlatın
+
+Terminali proje dizininde açın ve sistemi inşa edip başlatın:
+
+docker-compose up -d --build
+
+ Konteynerlerin (Ganache, Hardhat, Client) başarıyla "Started" durumuna geçtiği görülmektedir:
+
+ ![Docker Altyapısı](docker.jpg)
+
+Adım 2: Akıllı Kontratı Dağıtın (Deploy)
+
+Zincir sıfırlandığında kontratı tekrar yüklemeniz gerekir. Hardhat servisi üzerinden CertificateRegistry kontratını yerel ağa yükleyin:
 
 docker-compose exec hardhat npx hardhat run scripts/deploy.js --network localhost
-(Çıktıdaki kontrat adresini client/index.js dosyasına kaydedin)
 
-4. **İstemci Kütüphanelerini Yükleyin::**
+ Kontrat başarıyla dağıtılmış ve kontrat adresi (Address) üretilmiştir:
+
+![Adresler](hardhat.jpg)
+
+⚠️ ÖNEMLİ: Çıktıdaki Contract Address değerini ve Ganache loglarındaki Private Key değerini client/index.js dosyasına kaydetmeyi ve ardından docker-compose restart client komutunu çalıştırmayı unutmayın!
 
 
-    ```bash
+![Baslatma](restart.jpg)
 
-docker-compose exec client npm install
+Adım 3: Birim Testleri (Opsiyonel)
 
-![Client Kurulum](istemci.jpg)
+Sistemin çekirdek fonksiyonlarını (Issue, Verify, Revoke) test etmek için:
 
-Kullanım Senaryoları
+docker-compose exec hardhat npx hardhat test
+
+
+Sonuç: 3 test senaryosu da başarıyla geçmiştir (3 passing).
+
+💻 Web Arayüzü Kullanımı (Demo)
+
+Proje çalışır durumdayken tarayıcınızı açın ve şu adrese gidin:
+
+👉 http://localhost:3000
+
 1. Sertifika Oluşturma (Issue)
-Yetkili kurum sertifikayı oluşturur. Kişisel veriler (Ad, Soyad, Öğrenci No) ve Salt birleştirilip hashlenir.
 
-Bash
+Web Arayüzü: "Oluştur" sekmesine gelin.
 
-docker-compose exec client node index.js issue <ID> <OgrNo> <AdSoyad> <Salt>
-# Örnek:
-docker-compose exec client node index.js issue CERT001 123456 "Ahmet Yilmaz" gizli123
+İşlem: Öğrenci No, Ad Soyad ve Gizli Anahtar (Salt) bilgilerini girin.
 
-![Sertifika Oluşturma](olusturma.jpg)
+Sonuç: "Sertifika Başarıyla Blokzincire Yazıldı" mesajı ve Hash değeri görüntülenir.
+
+![Olusturma](olusturma.jpg)
 
 2. Sertifika Doğrulama (Verify)
-Kullanıcı, elindeki bilgilerin blokzincirdeki hash ile eşleşip eşleşmediğini ve sertifikanın iptal edilip edilmediğini sorgular.
 
-Bash
+Web Arayüzü: "Doğrula" sekmesine gelin.
 
-docker-compose exec client node index.js verify CERT001 123456 "Ahmet Yilmaz" gizli123
+İşlem: Bilgileri girip "Sorgula" butonuna basın.
 
-![Doğrulama](dogrulama.jpg)
+Sonuç: Bilgiler blokzincirle eşleşiyorsa yeşil kutucukta "✅ SERTİFİKA GEÇERLİ" mesajı, kurum ve tarih bilgileri görünür.
+
+![Dogtulama](dogrulama.jpg)
 
 3. Sertifika İptali (Revoke)
-Hatalı bir sertifika iptal edilir.
 
-Bash
+Web Arayüzü: "İptal Et" sekmesine gelin.
 
-docker-compose exec client node index.js revoke CERT001
+İşlem: Sertifika ID'sini girip iptal butonuna basın.
 
-![İptal İşlemi](iptal.jpg)
+Sonuç: Sertifika blokzincirde "Revoked" (İptal) olarak işaretlenir. Tekrar doğrulama yapıldığında "GEÇERSİZ" uyarısı verir.
 
-🔒 Güvenlik ve Gizlilik (KVKK)
-Hashleme: Kişisel veriler keccak256(OgrNo|AdSoyad|Salt) formatında özetlenir.
+![İptal](iptal.jpg)
 
-Salt: Sözlük saldırılarına karşı her kayıt için rastgele bir 'tuz' değeri kullanılır.
+🛠️ Teknik Yığın
 
-Zincir Verisi: Blokzincire asla açık metin (plaintext) kişisel veri yazılmaz. Sadece Hash ve Meta Veriler (Kurum adı, Tarih) saklanır.
+Altyapı: Docker & Docker Compose
+
+Blockchain: Ganache (Local EVM)
+
+Backend: Node.js, Express.js
+
+Frontend: HTML5, CSS3, JavaScript (Fetch API)
+
+Smart Contract: Solidity ^0.8.20
+
+Test: Hardhat & Chai

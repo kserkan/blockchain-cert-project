@@ -1,5 +1,0 @@
-CertificateRegistry şuraya dağıtıldı: 0x2a815570F5aE05c9911686457dc71F66bAdBA56F
-
-Private Keys
-ganache-1  | ==================
-ganache-1  | (0) 0x4dbdf0f3b72b8f9816a847226a1fd52f552a2f492a8cf50f2a1874c3b927966a

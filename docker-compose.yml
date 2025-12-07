@@ -4,7 +4,6 @@ services:
   # 1. Blokzincir Ağı (Yerel EVM)
   ganache:
     image: trufflesuite/ganache:latest
-    # Host 0.0.0.0: Dışarıdan erişim için. ChainID 1337 yaygın geliştirme ID'sidir.
     command: ["--host","0.0.0.0","--chain.chainId","1337","--wallet.totalAccounts","10","--miner.blockTime","1"]
     ports:
       - "8545:8545"
@@ -21,11 +20,10 @@ services:
       - ganache
     networks:
       - certnet
-    # Konteynerin hemen kapanmaması için "sleep infinity" komutu eklenmiştir.
     command: >
       bash -lc "npm install && npx hardhat compile && sleep infinity"
 
-  # 3. İstemci (Client - Doğrulama Arayüzü)
+  # 3. İstemci (Web Sunucusu & API)
   client:
     image: node:20
     working_dir: /app
@@ -33,12 +31,14 @@ services:
       - ./client:/app
     environment:
       - RPC_URL=http://ganache:8545
+    ports:
+      - "3000:3000"  # <-- Web arayüzü için port açıldı
     depends_on:
       - hardhat
     networks:
       - certnet
-    # İstemciyi çalışır tutmak için geçici komut
-    command: ["bash","-lc","sleep infinity"]
+    # Sunucuyu başlatma komutu
+    command: ["bash","-lc","npm install && node index.js"]
 
 networks:
   certnet:
